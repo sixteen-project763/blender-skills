@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Blender Skills — Edit</title>
+<style>
+:root{--bg:#120e0b;--fg:#f6f1ea;--mut:#8f847a;--or:#f2751a;--card:#1a1411;--line:#2e251f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--bg);overflow:hidden;font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--fg)}
+.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0}
+.hud{position:absolute;left:64px;right:64px;display:flex;justify-content:space-between;font-size:26px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+#hudT{top:70px}#hudB{bottom:70px}
+.tick{color:var(--or)}
+.big{position:absolute;left:64px;right:64px;font-weight:800;letter-spacing:-.04em;line-height:.88}
+.or{color:var(--or)}
+/* s1 */
+#s1 .big{top:1060px;font-size:262px}
+#s1 .sub{position:absolute;left:68px;top:1620px;font-size:40px;color:var(--mut);max-width:800px;line-height:1.3}
+/* s2 */
+#s2 .word{position:absolute;left:0;right:0;top:820px;text-align:center;font-size:150px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+#s2 .idx{position:absolute;left:0;right:0;top:700px;text-align:center;font-size:30px;color:var(--or);letter-spacing:.2em}
+#s2 .cat{position:absolute;left:0;right:0;top:1030px;text-align:center;font-size:30px;color:var(--mut);letter-spacing:.2em;text-transform:uppercase}
+#s2 .bar{position:absolute;left:64px;right:64px;top:1200px;height:2px;background:var(--line)}
+#s2 .bar i{display:block;height:2px;width:0;background:var(--or)}
+/* s3 */
+#s3 .title{top:250px;font-size:110px}
+#s3 .prompt{position:absolute;left:64px;right:64px;top:520px;padding:36px;border:2px solid var(--line);background:var(--card);border-radius:20px;font-size:34px;line-height:1.4}
+.chain{position:absolute;left:64px;right:64px;top:780px}
+.node{position:relative;margin-bottom:34px;height:112px;border:2px solid var(--line);border-radius:18px;background:var(--card);display:flex;align-items:center;padding:0 36px;font-size:44px;font-weight:600;opacity:.0}
+.node .n{color:var(--mut);font-size:28px;margin-right:30px;width:50px}
+.node .dot{margin-left:auto;width:18px;height:18px;border-radius:50%;background:var(--line)}
+.node.on{border-color:var(--or)}.node.on .dot{background:var(--or);box-shadow:0 0 24px var(--or)}
+.node.on .n{color:var(--or)}
+/* s4 */
+#s4 .cell{position:absolute;left:64px;right:64px;border-top:2px solid var(--line);padding-top:24px}
+#s4 .num{font-size:300px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+#s4 .lab{font-size:34px;color:var(--mut);letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
+/* s5 */
+#s5 .logo{position:absolute;left:0;right:0;top:700px;text-align:center;font-size:170px;font-weight:800;letter-spacing:-.05em;line-height:.95}
+#s5 .agents{position:absolute;left:0;right:0;top:1150px;text-align:center;font-size:36px;color:var(--mut);letter-spacing:.12em}
+#s5 .agents b{color:var(--fg);font-weight:600}
+#s5 .url{position:absolute;left:0;right:0;top:1300px;text-align:center;font-size:36px;color:var(--or)}
+#flash{position:absolute;inset:0;background:var(--or);opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55));pointer-events:none}
+</style></head><body>
+<div id="stage">
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="hud mono" id="hudT"><span>Blender<span class="tick">/</span>Skills</span><span id="tc">00:00</span></div>
+<div class="hud mono" id="hudB"><span>MCP <span class="tick">●</span> connected</span><span>v1.3.0</span></div>
+
+<div class="scene" id="s1">
+  <div class="big" id="b1"><div>94</div><div class="or">SKILLS.</div></div>
+  <div class="sub mono" id="sub1">Your senior technical art team. Not a tutorial bot.</div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="idx mono" id="idx"></div><div class="word" id="word"></div><div class="cat mono" id="cat"></div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="big title" id="t3">One prompt.<br><span class="or">Full pipeline.</span></div>
+  <div class="prompt mono" id="pr"><span class="or">›</span> <span id="prt"></span><span class="or" id="cur">▌</span></div>
+  <div class="chain" id="chain"></div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="cell" style="top:250px"><div class="num" id="n1">0</div><div class="lab mono">specialist skills</div></div>
+  <div class="cell" style="top:760px"><div class="num or" id="n2">0</div><div class="lab mono">reference files</div></div>
+  <div class="cell" style="top:1270px"><div class="num" id="n3">0</div><div class="lab mono">agents supported</div></div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="logo" id="logo">Blender<br><span class="or">Skills</span></div>
+  <div class="agents mono" id="ag"><b>Cursor</b> · <b>Claude Code</b> · <b>Kiro</b> · <b>Codex</b></div>
+  <div class="url mono" id="url">blender-skills.vercel.app</div>
+</div>
+<div id="vig"></div><div id="flash"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+const W=1080,H=1920,DUR=15;
+const skills=[["hard-surface","Modeling"],["lowpoly-style","Art style"],["psx-horror-style","Horror"],["geometry-nodes","Procedural"],["rigging","Technical"],["materials","Shading"],["lighting","Look dev"],["noir-style","Mood"],["genre-soulslike","Genre"],["unreal-export","Pipeline"],["character-artist","Characters"],["asset-optimization","QA"]];
+const chainNames=["blender-director","hard-surface","uv-workflow","materials","export-pipeline"];
+const $=id=>document.getElementById(id);
+// --- wireframe canvas
+const cv=$("cv"),ctx=cv.getContext("2d");
+const V=[],E=[];
+for(let x=0;x<2;x++)for(let y=0;y<2;y++)for(let z=0;z<2;z++)V.push([x*2-1,y*2-1,z*2-1]);
+for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){let d=0;for(let k=0;k<3;k++)d+=V[i][k]!==V[j][k];if(d===1)E.push([i,j])}
+const G={t:0,scale:330,cy:640,cx:540,intensity:1,grid:1};
+function proj(p,a,b,s,cy){let[x,y,z]=p;let c=Math.cos(a),sn=Math.sin(a);[x,z]=[x*c-z*sn,x*sn+z*c];c=Math.cos(b);sn=Math.sin(b);[y,z]=[y*c-z*sn,y*sn+z*c];const f=4.2/(4.2+z);return[G.cx+x*s*f,cy+y*s*f]}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // floor grid in perspective
+ ctx.lineWidth=1.5;
+ const hz=1180;
+ ctx.strokeStyle="rgba(242,117,26,"+(0.22*G.grid)+")";
+ for(let i=-12;i<=12;i++){const xb=540+i*210;ctx.beginPath();ctx.moveTo(540+i*18,hz);ctx.lineTo(xb,H+40);ctx.stroke()}
+ for(let k=0;k<14;k++){const u=((k+(G.t*0.6)%1)/14);const y=hz+(H-hz)*u*u;ctx.globalAlpha=Math.min(1,u*2);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // cube(s)
+ const draws=[[G.cx,G.cy,G.scale,1],[G.cx,G.cy,G.scale*1.55,.35]];
+ draws.forEach(([_,cy,s,al],di)=>{
+  const a=G.t*0.9+di*0.8,b=0.55+Math.sin(G.t*0.5)*0.25;
+  const P=V.map(v=>proj(v,a,b,s*0.8,G.cy));
+  ctx.strokeStyle=`rgba(246,241,234,${0.9*al*G.intensity})`;ctx.lineWidth=di?1.5:3;
+  ctx.beginPath();E.forEach(([i,j])=>{ctx.moveTo(...P[i]);ctx.lineTo(...P[j])});ctx.stroke();
+  if(!di){ctx.fillStyle="#f2751a";P.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],8,0,7);ctx.fill()})}
+ });
+}
+// --- build chain nodes
+chainNames.forEach((n,i)=>{const d=document.createElement("div");d.className="node mono";d.id="nd"+i;d.innerHTML=`<span class="n">0${i+1}</span>${n}<span class="dot"></span>`;$("chain").appendChild(d)});
+// --- timeline
+const tl=gsap.timeline({paused:true});
+const sc=["s1","s2","s3","s4","s5"];
+const flash=(t)=>tl.fromTo("#flash",{opacity:.85},{opacity:0,duration:.25,ease:"power2.out",immediateRender:false},t);
+// S1 0-3
+tl.set("#s1",{opacity:1},0);
+tl.from("#b1 div",{yPercent:110,opacity:0,duration:.7,stagger:.12,ease:"expo.out"},0.15);
+tl.from("#sub1",{opacity:0,y:30,duration:.6,ease:"power3.out"},1.1);
+tl.to(G,{scale:380,duration:3,ease:"sine.inOut"},0);
+tl.to("#s1",{opacity:0,duration:.2},2.8);
+// S2 3-7: rapid skill cuts (0.28s each, 12 skills = 3.4s)
+tl.set("#s2",{opacity:1},3.0);flash(3.0);
+tl.to(G,{cy:520,scale:260,duration:.3,ease:"power3.out"},3.0);
+skills.forEach((s,i)=>{const t=3.05+i*.3;
+ tl.call(()=>{$("word").textContent=s[0];$("cat").textContent=s[1];$("idx").textContent=String(i+1).padStart(2,"0")+" / 94"},null,t);
+ tl.fromTo("#word",{scale:1.25,opacity:.2,x:i%2?40:-40},{scale:1,opacity:1,x:0,duration:.22,ease:"expo.out"},t);
+ if(i%4===0)flash(t);
+});
+tl.fromTo("#bar",{width:"0%"},{width:"100%",duration:3.6,ease:"none"},3.05);
+tl.to("#s2",{opacity:0,duration:.15},6.7);
+// S3 6.85-10.5
+tl.set("#s3",{opacity:1},6.85);flash(6.85);
+tl.to(G,{cy:-400,intensity:.25,duration:.4,ease:"power3.in"},6.8);
+tl.from("#t3",{y:60,opacity:0,duration:.6,ease:"expo.out"},6.95);
+tl.from("#pr",{opacity:0,y:30,duration:.4},7.2);
+const text="Game-ready sci-fi rifle for Unreal, 3k tris, realistic PBR";
+const o={n:0};tl.to(o,{n:text.length,duration:1.3,ease:"none",onUpdate:()=>{$("prt").textContent=text.slice(0,Math.round(o.n))}},7.5);
+chainNames.forEach((n,i)=>{const t=8.9+i*.35;
+ tl.fromTo("#nd"+i,{opacity:0,x:-80},{opacity:1,x:0,duration:.35,ease:"expo.out"},t);
+ tl.call(()=>$("nd"+i).classList.add("on"),null,t+.15);
+ tl.call(()=>$("nd"+i).classList.remove("on"),null,t+.15-0.0001); // reset when seeking backwards
+});
+tl.to("#s3",{opacity:0,duration:.15},11.15);
+// S4 11.3-13.4 counters
+tl.set("#s4",{opacity:1},11.3);flash(11.3);
+tl.to(G,{cy:1500,scale:170,intensity:.5,duration:.01},11.29);
+const c={a:0,b:0,c:0};
+tl.from(".cell",{opacity:0,y:50,stagger:.15,duration:.4,ease:"power3.out"},11.4);
+tl.to(c,{a:94,b:175,c:4,duration:1.2,ease:"power3.out",onUpdate:()=>{$("n1").textContent=Math.round(c.a);$("n2").textContent=Math.round(c.b)+"+";$("n3").textContent=Math.round(c.c)}},11.4);
+tl.to("#s4",{opacity:0,duration:.15},13.2);
+// S5 13.3-15
+tl.set("#s5",{opacity:1},13.3);flash(13.3);
+tl.to(G,{cy:600,scale:300,intensity:1,duration:.5,ease:"expo.out"},13.3);
+tl.from("#logo",{scale:.85,opacity:0,duration:.7,ease:"expo.out"},13.4);
+tl.from(["#ag","#url"],{opacity:0,y:30,duration:.5,stagger:.15},13.8);
+function seek(t){
+ G.t=t;tl.time(t,false);
+ // fix chain active state deterministically
+ chainNames.forEach((n,i)=>$("nd"+i).classList.toggle("on",t>=8.9+i*.35+.15));
+ $("tc").textContent="00:"+String(Math.floor(t)).padStart(2,"0");
+ $("cur").style.opacity=(Math.floor(t*2)%2)?0:1;
+ draw();
+}
+window.seek=seek;window.DUR=DUR;seek(0);
+if(!navigator.webdriver){let st=performance.now();(function loop(){seek(((performance.now()-st)/1000)%DUR);requestAnimationFrame(loop)})()}
+</script></body></html>
